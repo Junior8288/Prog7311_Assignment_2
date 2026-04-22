@@ -1,0 +1,22 @@
+@model Client
+@{ ViewData["Title"] = "Delete Client"; }
+
+<div class="row justify-content-center">
+<div class="col-lg-5">
+<div class="card shadow-sm border-danger">
+    <div class="card-header bg-danger text-white fw-semibold">
+        <i class="bi bi-exclamation-triangle-fill me-2"></i>Confirm Delete
+    </div>
+    <div class="card-body">
+        <p>Are you sure you want to delete the client <strong>@Model.Name</strong>? This cannot be undone.</p>
+        <form asp-action="Delete" method="post">
+            <input type="hidden" asp-for="Id"/>
+            <div class="d-flex gap-2">
+                <button type="submit" class="btn btn-danger"><i class="bi bi-trash me-1"></i>Yes, Delete</button>
+                <a asp-action="Index" class="btn btn-outline-secondary">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+</div>
+</div>

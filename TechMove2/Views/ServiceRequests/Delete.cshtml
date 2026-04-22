@@ -1,0 +1,24 @@
+@model ServiceRequest
+@{ ViewData["Title"] = "Delete Service Request"; }
+
+<div class="row justify-content-center">
+<div class="col-lg-5">
+<div class="card shadow-sm border-danger">
+    <div class="card-header bg-danger text-white fw-semibold">
+        <i class="bi bi-exclamation-triangle-fill me-2"></i>Confirm Delete
+    </div>
+    <div class="card-body">
+        <p>Delete Service Request <strong>#@Model.Id</strong> for <strong>@Model.Contract?.Client?.Name</strong>?</p>
+        <p><strong>Description:</strong> @Model.Description</p>
+        <p><strong>Cost:</strong> $@Model.CostUSD.ToString("N2") USD / R @Model.CostZAR.ToString("N2") ZAR</p>
+        <form asp-action="Delete" method="post">
+            <input type="hidden" asp-for="Id"/>
+            <div class="d-flex gap-2">
+                <button type="submit" class="btn btn-danger"><i class="bi bi-trash me-1"></i>Yes, Delete</button>
+                <a asp-action="Index" class="btn btn-outline-secondary">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+</div>
+</div>

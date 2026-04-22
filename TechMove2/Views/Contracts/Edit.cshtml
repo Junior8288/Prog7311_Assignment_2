@@ -1,0 +1,75 @@
+@model TechMove2.Models.Contract
+@{ ViewData["Title"] = "Edit Contract"; }
+
+<div class="row justify-content-center">
+<div class="col-lg-7">
+<div class="card shadow-sm border-0">
+    <div class="card-header bg-primary text-white fw-semibold">
+        <i class="bi bi-pencil-fill me-2"></i>Edit Contract #@Model.Id
+    </div>
+    <div class="card-body">
+        <form asp-action="Edit" method="post" enctype="multipart/form-data">
+            <input type="hidden" asp-for="Id" />
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+            <div class="mb-3">
+                <label asp-for="ClientId" class="form-label fw-semibold">Client</label>
+                <select asp-for="ClientId" asp-items="ViewBag.Clients" class="form-select">
+                    <option value="">— Select Client —</option>
+                </select>
+                <span asp-validation-for="ClientId" class="text-danger small"></span>
+            </div>
+
+            <div class="row g-3 mb-3">
+                <div class="col-md-6">
+                    <label asp-for="StartDate" class="form-label fw-semibold"></label>
+                    <input asp-for="StartDate" class="form-control" type="date" />
+                    <span asp-validation-for="StartDate" class="text-danger small"></span>
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="EndDate" class="form-label fw-semibold"></label>
+                    <input asp-for="EndDate" class="form-control" type="date" />
+                    <span asp-validation-for="EndDate" class="text-danger small"></span>
+                </div>
+            </div>
+
+            <div class="row g-3 mb-3">
+                <div class="col-md-6">
+                    <label asp-for="Status" class="form-label fw-semibold"></label>
+                    <select asp-for="Status" asp-items="Html.GetEnumSelectList<TechMove.Models.ContractStatus>()" class="form-select"></select>
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="ServiceLevel" class="form-label fw-semibold"></label>
+                    <select asp-for="ServiceLevel" class="form-select">
+                        <option value="">— Select —</option>
+                        <option>Basic</option><option>Standard</option>
+                        <option>Premium</option><option>Enterprise</option>
+                    </select>
+                    <span asp-validation-for="ServiceLevel" class="text-danger small"></span>
+                </div>
+            </div>
+
+            <div class="mb-4">
+                <label asp-for="SignedAgreement" class="form-label fw-semibold">Replace Signed Agreement (PDF)</label>
+                @if (!string.IsNullOrEmpty(Model.SignedAgreementFileName))
+                {
+                    <div class="alert alert-info py-2 mb-2">
+                        <i class="bi bi-file-pdf me-1"></i>Current: <strong>@Model.SignedAgreementFileName</strong>
+                        <span class="text-muted small ms-2">(Upload a new PDF to replace)</span>
+                    </div>
+                }
+                <input asp-for="SignedAgreement" class="form-control" type="file" accept=".pdf" />
+                <div class="form-text">PDF only. Max 10 MB.</div>
+            </div>
+
+            <div class="d-flex gap-2">
+                <button type="submit" class="btn btn-primary"><i class="bi bi-save me-1"></i>Save Changes</button>
+                <a asp-action="Index" class="btn btn-outline-secondary">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+</div>
+</div>
+
+@section Scripts { @{await Html.RenderPartialAsync("_ValidationScriptsPartial");} }

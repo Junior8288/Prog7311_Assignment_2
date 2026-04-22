@@ -1,0 +1,102 @@
+@model TechMove.Models.ServiceRequest
+@{ ViewData["Title"] = "New Service Request"; decimal rate = (decimal)(ViewBag.ExchangeRate ?? 18.50m); }
+
+<div class="row justify-content-center">
+<div class="col-lg-7">
+<div class="alert alert-info mb-3">
+    <i class="bi bi-info-circle-fill me-2"></i>
+    <strong>Workflow Rule:</strong> Service Requests can only be created for <strong>Draft</strong> or <strong>Active</strong> contracts.
+</div>
+
+<div class="card shadow-sm border-0">
+    <div class="card-header bg-warning text-dark fw-semibold">
+        <i class="bi bi-plus-circle me-2"></i>New Service Request
+    </div>
+    <div class="card-body">
+        <form asp-action="Create" method="post" id="srForm">
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+            <div class="mb-3">
+                <label asp-for="ContractId" class="form-label fw-semibold">Contract (Active/Draft only)</label>
+                <select asp-for="ContractId" asp-items="ViewBag.Contracts" class="form-select">
+                    <option value="">— Select Contract —</option>
+                </select>
+                <span asp-validation-for="ContractId" class="text-danger small"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Description" class="form-label fw-semibold"></label>
+                <textarea asp-for="Description" class="form-control" rows="3" placeholder="Describe the service request..."></textarea>
+                <span asp-validation-for="Description" class="text-danger small"></span>
+            </div>
+
+            <div class="card bg-light border-0 mb-3">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <h6 class="mb-0 fw-semibold"><i class="bi bi-currency-exchange me-2 text-primary"></i>Currency Conversion</h6>
+                        <span class="badge bg-primary" id="rateDisplay">1 USD = R @rate.ToString("F4") ZAR</span>
+                    </div>
+                    <div class="row g-2 align-items-end">
+                        <div class="col-md-6">
+                            <label asp-for="CostUSD" class="form-label fw-semibold">Amount (USD $)</label>
+                            <div class="input-group">
+                                <span class="input-group-text">$</span>
+                                <input asp-for="CostUSD" id="costUSD" class="form-control" type="number" min="0.01" step="0.01" placeholder="0.00" />
+                            </div>
+                            <span asp-validation-for="CostUSD" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Converted (ZAR R)</label>
+                            <div class="input-group">
+                                <span class="input-group-text">R</span>
+                                <input id="zarPreview" class="form-control fw-bold text-success" type="text" readonly placeholder="Auto-calculated" />
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mt-2 small text-muted">
+                        <i class="bi bi-clock me-1"></i>Live rate from <strong>open.er-api.com</strong>
+                        <button type="button" class="btn btn-link btn-sm p-0 ms-2" id="refreshRate">Refresh</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mb-4">
+                <label asp-for="Status" class="form-label fw-semibold"></label>
+                <select asp-for="Status" asp-items="Html.GetEnumSelectList<TechMove.Models.ServiceRequestStatus>()" class="form-select"></select>
+            </div>
+
+            <div class="d-flex gap-2">
+                <button type="submit" class="btn btn-warning text-dark fw-semibold">
+                    <i class="bi bi-save me-1"></i>Create Service Request
+                </button>
+                <a asp-action="Index" class="btn btn-outline-secondary">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+</div>
+</div>
+
+@section Scripts {
+@{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+<script>
+    let currentRate = @rate.ToString("F6", System.Globalization.CultureInfo.InvariantCulture);
+    const costUSDInput = document.getElementById('costUSD');
+    const zarPreview   = document.getElementById('zarPreview');
+    const rateDisplay  = document.getElementById('rateDisplay');
+
+    function recalculate() {
+        const usd = parseFloat(costUSDInput.value) || 0;
+        zarPreview.value = usd > 0 ? (usd * currentRate).toFixed(2) : '';
+    }
+
+    costUSDInput.addEventListener('input', recalculate);
+
+    document.getElementById('refreshRate').addEventListener('click', async () => {
+        const data = await fetch('/ServiceRequests/GetRate').then(r => r.json());
+        currentRate = data.rate;
+        rateDisplay.textContent = `1 USD = R ${data.formatted} ZAR`;
+        recalculate();
+    });
+</script>
+}

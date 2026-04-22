@@ -1,0 +1,75 @@
+@model IEnumerable<TechMove2.Models.Contract>
+@{ ViewData["Title"] = "Search Contracts"; }
+
+<h2 class="fw-bold mb-4"><i class="bi bi-funnel-fill me-2 text-primary"></i>Search &amp; Filter Contracts</h2>
+
+<div class="card shadow-sm border-0 mb-4">
+    <div class="card-body">
+        <form asp-action="Search" method="get">
+            <div class="row g-3 align-items-end">
+                <div class="col-md-3">
+                    <label class="form-label fw-semibold">Start Date (From)</label>
+                    <input type="date" name="fromDate" class="form-control" value="@ViewBag.FromDate" />
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label fw-semibold">End Date (To)</label>
+                    <input type="date" name="toDate" class="form-control" value="@ViewBag.ToDate" />
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label fw-semibold">Status</label>
+                    <select name="status" class="form-select">
+                        <option value="">— All Statuses —</option>
+                        @foreach (var s in Enum.GetValues<TechMove.Models.ContractStatus>())
+                        {
+                            <option value="@s" selected="@(ViewBag.Status != null && (TechMove.Models.ContractStatus)ViewBag.Status == s)">@s</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="bi bi-search me-1"></i>Search
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+@if (Model != null && Model.Any())
+{
+    <p class="text-muted mb-2">Found <strong>@Model.Count()</strong> contract(s).</p>
+    <div class="card shadow-sm border-0">
+        <div class="card-body p-0">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-primary">
+                    <tr><th>#</th><th>Client</th><th>Service Level</th><th>Start</th><th>End</th><th>Status</th><th class="text-end">Actions</th></tr>
+                </thead>
+                <tbody>
+                @foreach (var c in Model)
+                {
+                    <tr>
+                        <td class="text-muted">@c.Id</td>
+                        <td class="fw-semibold">@c.Client?.Name</td>
+                        <td>@c.ServiceLevel</td>
+                        <td>@c.StartDate.ToString("dd MMM yyyy")</td>
+                        <td>@c.EndDate.ToString("dd MMM yyyy")</td>
+                        <td>
+                            <span class="badge @(c.Status == TechMove.Models.ContractStatus.Active ? "bg-success" : c.Status == TechMove.Models.ContractStatus.Expired ? "bg-danger" : c.Status == TechMove.Models.ContractStatus.OnHold ? "bg-warning text-dark" : "bg-secondary")">
+                                @c.Status
+                            </span>
+                        </td>
+                        <td class="text-end">
+                            <a asp-action="Details" asp-route-id="@c.Id" class="btn btn-sm btn-outline-secondary me-1"><i class="bi bi-eye"></i></a>
+                            <a asp-action="Edit"    asp-route-id="@c.Id" class="btn btn-sm btn-outline-primary"><i class="bi bi-pencil"></i></a>
+                        </td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    </div>
+}
+else if (Request.Query.Count > 0)
+{
+    <div class="alert alert-info"><i class="bi bi-info-circle me-2"></i>No contracts matched your criteria.</div>
+}

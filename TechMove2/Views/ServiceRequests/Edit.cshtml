@@ -1,0 +1,80 @@
+@model TechMove.Models.ServiceRequest
+@{ ViewData["Title"] = "Edit Service Request"; decimal rate = (decimal)(ViewBag.ExchangeRate ?? 18.50m); }
+
+<div class="row justify-content-center">
+<div class="col-lg-7">
+<div class="card shadow-sm border-0">
+    <div class="card-header bg-warning text-dark fw-semibold">
+        <i class="bi bi-pencil-fill me-2"></i>Edit Service Request #@Model.Id
+    </div>
+    <div class="card-body">
+        <form asp-action="Edit" method="post">
+            <input type="hidden" asp-for="Id" />
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+            <div class="mb-3">
+                <label asp-for="ContractId" class="form-label fw-semibold">Contract</label>
+                <select asp-for="ContractId" asp-items="ViewBag.Contracts" class="form-select">
+                    <option value="">— Select Contract —</option>
+                </select>
+                <span asp-validation-for="ContractId" class="text-danger small"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Description" class="form-label fw-semibold"></label>
+                <textarea asp-for="Description" class="form-control" rows="3"></textarea>
+                <span asp-validation-for="Description" class="text-danger small"></span>
+            </div>
+
+            <div class="card bg-light border-0 mb-3">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between mb-2">
+                        <h6 class="mb-0 fw-semibold"><i class="bi bi-currency-exchange me-2 text-primary"></i>Currency</h6>
+                        <span class="badge bg-primary">1 USD = R @rate.ToString("F4") ZAR (live)</span>
+                    </div>
+                    <div class="row g-2">
+                        <div class="col-6">
+                            <label asp-for="CostUSD" class="form-label fw-semibold">Amount (USD)</label>
+                            <div class="input-group">
+                                <span class="input-group-text">$</span>
+                                <input asp-for="CostUSD" id="costUSD" class="form-control" type="number" min="0.01" step="0.01" />
+                            </div>
+                            <span asp-validation-for="CostUSD" class="text-danger small"></span>
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label fw-semibold">Converted (ZAR)</label>
+                            <div class="input-group">
+                                <span class="input-group-text">R</span>
+                                <input id="zarPreview" class="form-control fw-bold text-success" readonly />
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mb-4">
+                <label asp-for="Status" class="form-label fw-semibold"></label>
+                <select asp-for="Status" asp-items="Html.GetEnumSelectList<TechMove.Models.ServiceRequestStatus>()" class="form-select"></select>
+            </div>
+
+            <div class="d-flex gap-2">
+                <button type="submit" class="btn btn-warning text-dark fw-semibold"><i class="bi bi-save me-1"></i>Save Changes</button>
+                <a asp-action="Index" class="btn btn-outline-secondary">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+</div>
+</div>
+
+@section Scripts {
+@{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+<script>
+    const RATE = @rate.ToString("F6", System.Globalization.CultureInfo.InvariantCulture);
+    const usdIn = document.getElementById('costUSD');
+    const zarIn = document.getElementById('zarPreview');
+    function calc() { const v = parseFloat(usdIn.value) || 0; zarIn.value = v > 0 ? (v * RATE).toFixed(2) : ''; }
+    usdIn.addEventListener('input', calc);
+    calc();
+</script>
+}

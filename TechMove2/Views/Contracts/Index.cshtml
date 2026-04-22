@@ -1,0 +1,67 @@
+@model IEnumerable<TechMove2.Models.Contract>
+@{ ViewData["Title"] = "Contracts"; }
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="fw-bold mb-0"><i class="bi bi-file-earmark-text-fill me-2 text-primary"></i>Contracts</h2>
+    <div class="d-flex gap-2">
+        <a asp-action="Search" class="btn btn-outline-secondary"><i class="bi bi-funnel me-1"></i>Filter</a>
+        <a asp-action="Create" class="btn btn-primary"><i class="bi bi-plus-lg me-1"></i>New Contract</a>
+    </div>
+</div>
+
+<div class="card shadow-sm border-0">
+    <div class="card-body p-0">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-primary">
+                <tr>
+                    <th>#</th>
+                    <th>Client</th>
+                    <th>Service Level</th>
+                    <th>Start Date</th>
+                    <th>End Date</th>
+                    <th>Status</th>
+                    <th>Agreement</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+            @foreach (var c in Model)
+            {
+                <tr>
+                    <td class="text-muted">@c.Id</td>
+                    <td class="fw-semibold">@c.Client?.Name</td>
+                    <td>@c.ServiceLevel</td>
+                    <td>@c.StartDate.ToString("dd MMM yyyy")</td>
+                    <td>@c.EndDate.ToString("dd MMM yyyy")</td>
+                    <td>
+                        <span class="badge @(c.Status==ContractStatus.Active?"bg-success":c.Status==ContractStatus.Expired?"bg-danger":c.Status==ContractStatus.OnHold?"bg-warning text-dark":"bg-secondary")">
+                            @c.Status
+                        </span>
+                    </td>
+                    <td>
+                        @if (!string.IsNullOrEmpty(c.SignedAgreementPath))
+                        {
+                            <a asp-action="DownloadAgreement" asp-route-id="@c.Id" class="btn btn-sm btn-outline-success" title="Download PDF">
+                                <i class="bi bi-file-pdf me-1"></i>@c.SignedAgreementFileName
+                            </a>
+                        }
+                        else
+                        {
+                            <span class="text-muted small">None uploaded</span>
+                        }
+                    </td>
+                    <td class="text-end">
+                        <a asp-action="Details" asp-route-id="@c.Id" class="btn btn-sm btn-outline-secondary me-1"><i class="bi bi-eye"></i></a>
+                        <a asp-action="Edit"    asp-route-id="@c.Id" class="btn btn-sm btn-outline-primary me-1"><i class="bi bi-pencil"></i></a>
+                        <a asp-action="Delete"  asp-route-id="@c.Id" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></a>
+                    </td>
+                </tr>
+            }
+            @if (!Model.Any())
+            {
+                <tr><td colspan="8" class="text-center text-muted py-4">No contracts found. <a asp-action="Create">Create one.</a></td></tr>
+            }
+            </tbody>
+        </table>
+    </div>
+</div>
